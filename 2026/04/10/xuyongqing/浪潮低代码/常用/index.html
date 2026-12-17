@@ -24,7 +24,7 @@
 <meta property="og:description" content="浪潮低代码常用代码与使用心得 本文记录 IGix &#x2F; 浪潮低代码开发中常用的后端 Java 代码、前端表单代码和调试方法。示例中的业务实体配置 ID、字段名、弹窗 ID、命令名称和服务名称需要按实际项目替换。  常用资料 开发常用操作 帮助后事件 注册值监听变化 前端请求后端 打开弹窗 弹窗关闭前回调 弹窗点击事件确认   后端工程数据赋值示例  业务实现记录工作流结束后将审批意见写入表">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-04-10T06:30:30.000Z">
-<meta property="article:modified_time" content="2026-12-10T08:23:39.634Z">
+<meta property="article:modified_time" content="2026-12-17T02:53:48.490Z">
 <meta property="article:tag" content="igix">
 <meta property="article:tag" content="低代码">
 <meta property="article:tag" content="EDP">
@@ -221,7 +221,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          29k 字
+          32k 字
         
       </span>
     
@@ -232,7 +232,7 @@
         
         
         
-          243 分钟
+          270 分钟
         
       </span>
     
@@ -326,6 +326,57 @@
 <p>对应依赖示例：</p>
 <figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs xml"><span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>io.iec.edp<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>caf-framework-sysmanager-api<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>0.2.6<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span><br><span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span><br></code></pre></td></tr></table></figure>
 
+<h2 id="发送站内信"><a href="#发送站内信" class="headerlink" title="发送站内信"></a>发送站内信</h2><p>站内信统一走平台消息服务：构造 <code>CAFMessage</code> 后调用 <code>ICommonMessageService.sendMessage()</code>。依赖：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs xml"><span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>com.inspur.edp<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>svc-message-platform-api<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>0.1.5<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span><br><span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span><br></code></pre></td></tr></table></figure>
+
+<p>最小可用写法：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">import</span> com.inspur.edp.svc.message.platform.api.ICommonMessageService;<br><span class="hljs-keyword">import</span> io.iec.edp.caf.commons.utils.SpringBeanUtils;<br><span class="hljs-keyword">import</span> io.iec.edp.caf.message.api.CAFMessage;<br><br><span class="hljs-keyword">private</span> <span class="hljs-type">ICommonMessageService</span> <span class="hljs-variable">commonMessageService</span> <span class="hljs-operator">=</span> SpringBeanUtils.getBean(ICommonMessageService.class);<br><br><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">sendSiteMessage</span><span class="hljs-params">(List&lt;String&gt; receiverIds, String subject, String content)</span> &#123;<br>    <span class="hljs-keyword">if</span> (CollectionUtils.isEmpty(receiverIds)) &#123;<br>        log.error(<span class="hljs-string">&quot;[业务模块标识] 站内信无接收人，跳过发送&quot;</span>);<br>        <span class="hljs-keyword">return</span>;<br>    &#125;<br>    <span class="hljs-keyword">try</span> &#123;<br>        <span class="hljs-type">CAFMessage</span> <span class="hljs-variable">cafMessage</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">CAFMessage</span>();<br>        cafMessage.setSendType(<span class="hljs-string">&quot;MessageCenter&quot;</span>);     <span class="hljs-comment">// 必须：消息中心-业务消息配置-系统站内信</span><br>        cafMessage.setReceivers(receiverIds);        <span class="hljs-comment">// 接收人：人员 ID 列表</span><br>        cafMessage.setSubject(subject);<br>        cafMessage.setMsgText(content);<br>        commonMessageService.sendMessage(cafMessage);<br>        log.error(<span class="hljs-string">&quot;[业务模块标识] 站内信发送成功，主题:&#123;&#125;，接收人数:&#123;&#125;&quot;</span>, subject, receiverIds.size());<br>    &#125; <span class="hljs-keyword">catch</span> (Exception e) &#123;<br>        <span class="hljs-comment">// 站内信失败不能影响主业务，不要往上抛</span><br>        log.error(<span class="hljs-string">&quot;[业务模块标识] 站内信发送失败，主题:&#123;&#125;，接收人:&#123;&#125;&quot;</span>, subject, receiverIds, e);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><code>CAFMessage</code> 关键字段：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>setSendType</code></td>
+<td>必须填 <code>MessageCenter</code>，对应消息中心里配好的“系统站内信”；自定义编号需先在消息中心建配置</td>
+</tr>
+<tr>
+<td><code>setReceivers(List&lt;String&gt;)</code></td>
+<td>接收人人员 ID（<code>GspUser.ID</code>），不是工号或姓名</td>
+</tr>
+<tr>
+<td><code>setSubject</code> &#x2F; <code>setMsgText</code></td>
+<td>主题 &#x2F; 正文，正文用 <code>String.format</code> 或 <code>MessageFormat.format</code> 拼业务字段</td>
+</tr>
+<tr>
+<td><code>setSender(String)</code></td>
+<td>可选，不设置时按当前会话用户；定时任务等无会话场景建议显式指定</td>
+</tr>
+</tbody></table>
+<h3 id="接收人来源"><a href="#接收人来源" class="headerlink" title="接收人来源"></a>接收人来源</h3><ol>
+<li>当前登录用户：<code>CAFContext.current.getCurrentSession().getUserId()</code>。</li>
+<li>单据上维护的“指定人员”字段（逗号分隔）：拆分后 trim、去重，解析为空时回退到岗位。</li>
+<li>岗位下所有用户：固定“通知岗”这类场景最常用。</li>
+</ol>
+<p>按岗位取接收人：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-type">PositionManager</span> <span class="hljs-variable">positionManager</span> <span class="hljs-operator">=</span> SpringBeanUtils.getBean(PositionManager.class);<br><span class="hljs-type">PositionFilter</span> <span class="hljs-variable">positionFilter</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">PositionFilter</span>();<br>positionFilter.setCode(<span class="hljs-string">&quot;WY_MessageNotice&quot;</span>);          <span class="hljs-comment">// 岗位编号，按实际替换</span><br><span class="hljs-type">PositionPageData</span> <span class="hljs-variable">positions</span> <span class="hljs-operator">=</span> positionManager.getPositionsByFilter(positionFilter);<br><span class="hljs-keyword">if</span> (positions == <span class="hljs-literal">null</span> || CollectionUtils.isEmpty(positions.getData())) &#123;<br>    <span class="hljs-keyword">return</span> Collections.emptyList();<br>&#125;<br><span class="hljs-type">String</span> <span class="hljs-variable">positionId</span> <span class="hljs-operator">=</span> positions.getData().get(<span class="hljs-number">0</span>).getId();<br><br><span class="hljs-type">UserPositionManager</span> <span class="hljs-variable">userPositionManager</span> <span class="hljs-operator">=</span> SpringBeanUtils.getBean(UserPositionManager.class);<br>List&lt;User&gt; userList = userPositionManager.getUsersByPositionId(positionId);<br><span class="hljs-keyword">return</span> userList.stream()<br>        .filter(Objects::nonNull)<br>        .map(User::getId)<br>        .filter(StringUtils::isNotBlank)<br>        .distinct()<br>        .collect(Collectors.toList());<br></code></pre></td></tr></table></figure>
+
+<p>岗位相关类的包名：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">import</span> io.iec.edp.caf.sysmanager.api.data.position.Position;<br><span class="hljs-keyword">import</span> io.iec.edp.caf.sysmanager.api.data.position.PositionFilter;<br><span class="hljs-keyword">import</span> io.iec.edp.caf.sysmanager.api.data.position.PositionPageData;<br><span class="hljs-keyword">import</span> io.iec.edp.caf.sysmanager.api.data.user.User;<br><span class="hljs-keyword">import</span> io.iec.edp.caf.sysmanager.api.manager.position.PositionManager;<br><span class="hljs-keyword">import</span> io.iec.edp.caf.sysmanager.api.manager.user.UserPositionManager;<br></code></pre></td></tr></table></figure>
+
+<p>使用注意：</p>
+<ul>
+<li>多组织下同编号岗位可能返回多条，需要全员通知时遍历 <code>positions.getData()</code> 逐个取用户再汇总去重，不要只取 <code>get(0)</code>。</li>
+<li>发送时机放在主业务 <code>modify</code>&#x2F;<code>save</code> 之后，失败只记日志、不回滚业务。</li>
+<li>接收人先去重、判空，空列表直接 return，避免平台抛参数异常。</li>
+<li>从单据关联字段取人员 ID 时按 <code>AssociationInfo</code> 取 <code>字段Code_ID</code>，不要直接强转字符串。</li>
+<li>触发位置：按钮类放在 VOAction 的 <code>execute()</code> 末尾；业务动作类（发布、下达、审批结束）放到对应 VOAction 或流程活动构件；定时提醒放到定时任务构件里并先 <code>createSession()</code>、<code>finally</code> 里 <code>closeCurrentSession()</code>。</li>
+<li>日志统一 error 级别并带模块前缀，方便按主题或接收人检索发送记录。</li>
+</ul>
 <h2 id="视图查询数据"><a href="#视图查询数据" class="headerlink" title="视图查询数据"></a>视图查询数据</h2><h3 id="查询时：构造查询结果"><a href="#查询时：构造查询结果" class="headerlink" title="查询时：构造查询结果"></a>查询时：构造查询结果</h3><p><code>ProjectInfoQueryDataMapping</code> 需要与数据 Mapping 中的字段名称保持一致。</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.inspur.gs.szzxqyy.ywxtktsp.ywxtktsp.ywxtktsp.front.projectinfo.voactions;<br><br><span class="hljs-keyword">import</span> com.alibaba.fastjson.JSONObject;<br><span class="hljs-keyword">import</span> com.inspur.edp.bff.api.manager.context.QueryContext;<br><span class="hljs-keyword">import</span> com.inspur.edp.bff.spi.action.query.AbstractQueryAction;<br><span class="hljs-keyword">import</span> com.inspur.edp.cef.entity.entity.IEntityData;<br><span class="hljs-keyword">import</span> lombok.extern.slf4j.Slf4j;<br><br><span class="hljs-keyword">import</span> java.util.ArrayList;<br><span class="hljs-keyword">import</span> java.util.HashMap;<br><span class="hljs-keyword">import</span> java.util.List;<br><span class="hljs-keyword">import</span> java.util.Map;<br><br><span class="hljs-meta">@Slf4j</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ProjectInfoQueryDataVOAction</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">AbstractQueryAction</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">ProjectInfoQueryDataVOAction</span><span class="hljs-params">(QueryContext context)</span> &#123;<br>        <span class="hljs-built_in">super</span>(context);<br>    &#125;<br><br>    <span class="hljs-meta">@Override</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">execute</span><span class="hljs-params">()</span> &#123;<br>        List&lt;IEntityData&gt; entityDataList = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br>        List&lt;JSONObject&gt; dataList = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br><br>        <span class="hljs-comment">// 模拟 HTTP 接口返回的数据，实际使用时替换为业务数据</span><br>        dataList.forEach(data -&gt; &#123;<br>            <span class="hljs-type">IEntityData</span> <span class="hljs-variable">entityData</span> <span class="hljs-operator">=</span> getContext().createData();<br><br>            <span class="hljs-comment">// 视图定义字段</span><br>            entityData.setValue(<span class="hljs-string">&quot;ID&quot;</span>, data.get(<span class="hljs-string">&quot;id&quot;</span>));<br>            entityData.setValue(<span class="hljs-string">&quot;ProjectName&quot;</span>, data.get(<span class="hljs-string">&quot;projectName&quot;</span>));<br>            entityData.setValue(<span class="hljs-string">&quot;BuildType&quot;</span>, data.get(<span class="hljs-string">&quot;buildType&quot;</span>));<br>            entityData.setValue(<span class="hljs-string">&quot;Filler&quot;</span>, data.get(<span class="hljs-string">&quot;filler&quot;</span>));<br>            entityData.setValue(<span class="hljs-string">&quot;Confirmor&quot;</span>, data.get(<span class="hljs-string">&quot;confirmor&quot;</span>));<br><br>            entityDataList.add(entityData);<br>        &#125;);<br><br>        Map&lt;String, List&lt;IEntityData&gt;&gt; queryResult = <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();<br>        queryResult.put(<span class="hljs-string">&quot;ProjectInfoQueryDataMapping&quot;</span>, entityDataList);<br>        setResult(queryResult);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
